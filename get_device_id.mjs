@@ -1,11 +1,11 @@
-import { cloudLogin, listDevicesByType } from 'tp-link-tapo-connect';
+import { cloudLogin } from 'tp-link-tapo-connect';
 import {config} from 'dotenv';
 config();
 
 console.log(`Logging in to TP-Link cloud...`);
-const cloudToken = await cloudLogin(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD);
+const cloud = await cloudLogin(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD);
 console.log(`Cloud token obtained, looking for device`)
-const devices = await listDevicesByType(cloudToken, 'SMART.TAPOPLUG');
+const devices = await cloud.listDevicesByType('SMART.TAPOPLUG');
 console.log(`\n`);
 console.log(`Found ${devices.length} devices`)
 console.log(devices.map(device => `${device.deviceName} ${device.alias} - Device ID ${device.deviceId}`).join('\n'));

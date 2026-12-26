@@ -1,4 +1,4 @@
-import { cloudLogin, listDevicesByType, loginDevice, turnOff, turnOn } from 'tp-link-tapo-connect';
+import { cloudLogin, loginDevice } from 'tp-link-tapo-connect';
 import { config } from 'dotenv';
 import { check } from 'tcp-port-used';
 import { Webhook } from 'webhook-discord';
@@ -48,20 +48,20 @@ async function main() {
             if (Hook) Hook.warn(webhook_name, `Server appears to be offline, restarting...`);
             console.log(`Restarting server...`)
             console.log(`Logging in to TP-Link cloud...`);
-            const cloudToken = await cloudLogin(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD);
+            const cloud = await cloudLogin(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD);
             console.log(`Cloud token obtained, looking for device`)
-            const devices = await listDevicesByType(cloudToken, 'SMART.TAPOPLUG');
+            const devices = await cloud.listDevicesByType('SMART.TAPOPLUG');
             console.log(`Found ${devices.length} devices`)
             const device = devices.find(device => device.deviceId === process.env.TAPO_DEVICE_ID);
             if (!device) return console.error(`Couldn't find your device ID in the list of devices. Please check your TAPO_DEVICE_ID environment variable.`);
             console.log(`Getting device token...`);
-            const deviceToken = await loginDevice(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD, device);
+            const plug = await loginDevice(process.env.TAPO_EMAIL, process.env.TAPO_PASSWORD, device);
             // Power cycle the device using the smart plug
             console.log(`Device token obtained, restarting device...`);
-            await turnOff(deviceToken);
+            await plug.turnOff();
             console.log(`Device turned off, waiting 25 seconds...`);
             await new Promise(resolve => setTimeout(resolve, 25 * 1000));
-            await turnOn(deviceToken);
+            await plug.turnOn();
             // Send a success message to Discord
             if (Hook) Hook.success(webhook_name, `Server restarted. Please see the logs for details.`);
             console.log(`Device turned on!`);
